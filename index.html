@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Will you be my Valentine, Nwaoma? 💖</title>
+  
+  <!-- FIXED Three.js imports for r160+ -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body, html { width: 100%; height: 100vh; overflow: hidden; background: #000; font-family: 'Arial', sans-serif; touch-action: manipulation; }
+    #container { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1; }
+    #ui { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 40px; }
+    .btn { pointer-events: auto; padding: 18px 40px; font-size: 20px; font-weight: bold; border-radius: 50px; border: none; cursor: pointer; box-shadow: 0 15px 40px rgba(0,0,0,0.8); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); text-transform: uppercase; letter-spacing: 2px; backdrop-filter: blur(20px); }
+    #yes { background: linear-gradient(45deg, #e01203, #ff8fb3, #ffb3c6); color: white; transform: scale(1.1); }
+    #yes:hover { transform: scale(1.25) rotate(2deg); box-shadow: 0 20px 50px rgba(255,107,157,0.7); }
+    #no { background: linear-gradient(45deg, #6b6b6b, #a0a0a0); color: #333; transform: scale(1); }
+    #title { position: fixed; top: 15%; left: 50%; transform: translateX(-50%); color: #ff91c8; font-size: clamp(28px, 6vw, 52px); font-weight: bold; text-align: center; text-shadow: 0 0 40px rgba(255,145,200,0.9); letter-spacing: 3px; z-index: 50; animation: glow 2s ease-in-out infinite alternate; }
+    @keyframes glow { from { text-shadow: 0 0 40px rgba(247, 2, 2, 0.8); } to { text-shadow: 0 0 60px rgba(255,145,200,1), 0 0 80px rgba(252, 3, 3, 0.6); } }
+    #card { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0); width: 90%; max-width: 550px; max-height: 85vh; padding: 40px; background: linear-gradient(135deg, rgba(138,43,226,0.97), rgba(248, 1, 1, 0.97)); border-radius: 30px; box-shadow: 0 30px 80px rgba(0,0,0,0.9); color: #fff; text-align: center; overflow-y: auto; z-index: 200; backdrop-filter: blur(20px); display: none; animation: cardPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    @keyframes cardPop { to { transform: translate(-50%, -50%) scale(1); } }
+    #card h2 { margin: 0 0 25px 0; color: #fff; font-size: 32px; background: linear-gradient(45deg, #fff, #ff0000); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    #card p { line-height: 1.7; font-size: 17px; margin-bottom: 20px; }
+    #card ul { text-align: left; margin: 20px 0; padding-left: 30px; }
+  </style>
+</head>
+<body>
+  <div id="container"></div>
+  <div id="title">Would you be my Valentine, Nwaoma? 💖</div>
+  <div id="ui">
+    <button id="yes" class="btn" onclick="sayYes()">YES ❤️</button>
+    <button id="no" class="btn" onmousemove="runAway()" onfocus="runAway()">No</button>
+  </div>
+  <div id="card">
+    <h2>Forever, my Nwaoma 💖</h2>
+    <div id="card-text"></div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // Mouse tracking
+    let mouseX = window.innerWidth/2, mouseY = window.innerHeight/2;
+    document.addEventListener('mousemove', e => { mouseX = e.clientX; mouseY = e.clientY; });
+    document.addEventListener('touchmove', e => { 
+      mouseX = e.touches[0]?.clientX || mouseX; 
+      mouseY = e.touches[0]?.clientY || mouseY; 
+    });
+
+    // No button runs away
+    let escapeSpeed = 1.0;
+    window.runAway = function() {
+      const noBtn = document.getElementById('no');
+      const rect = noBtn.getBoundingClientRect();
+      const dx = mouseX - (rect.left + rect.width/2);
+      const dy = mouseY - (rect.top + rect.height/2);
+      const distance = Math.sqrt(dx*dx + dy*dy) || 1;
+      const moveX = (dx / distance) * 80 * escapeSpeed;
+      const moveY = (dy / distance) * 80 * escapeSpeed;
+      const newX = Math.max(20, Math.min(window.innerWidth - rect.width - 20, rect.left + moveX));
+      const newY = Math.max(20, Math.min(window.innerHeight - rect.height - 20, rect.top + moveY));
+      noBtn.style.transform = `translate(${newX - rect.left}px, ${newY - rect.top}px)`;
+      escapeSpeed = Math.min(escapeSpeed * 1.35, 6);
+    };
+
+    window.sayYes = function() {
+      const card = document.getElementById('card');
+      const text = document.getElementById('card-text');
+      text.innerHTML = `
+        <p><strong>Anyaegbu Glory Eberechi</strong>, but to me you'll always be my loving <strong>Nwaoma</strong>,</p>
+        <p>For months I asked, hoping you'd finally say yes. You were hesitant, cautious, unsure—but I <strong>never stopped asking</strong> because I knew that if you gave me the chance, I would give you <strong>every ounce of love</strong> you could ever need.</p>
+        <p>To you, I don't want to be just another boyfriend. I want to be:</p>
+        <ul><li>👤 The person who shows up first and stays the last</li><li>👂 The one who listens even when you don't speak</li><li>🏠 The one whose presence feels like <em>home</em></li><li>🤗 The one whose arms feel like <em>peace</em></li></ul>
+        <p>If you're my Valentine today and always, I promise to be the <strong>epitome of what you dream love to be</strong>:</p>
+        <p>💜 Patient when you're frustrated<br>🌹 Gentle when you're sad<br>🛡️ Protective when you're unsure<br>🎉 Celebrating you like a <strong>masterpiece</strong> every single day</p>
+        <p style="font-size: 20px; margin-top: 30px; font-style: italic;">I may not be perfect, but my feelings for you <strong>are</strong>.<br>With every heartbeat, I choose you, Nwaoma.</p>
+        <p style="font-size: 24px; margin-top: 25px; color: #ffb3c6;">Will you let me keep proving that to you... <strong>forever</strong>?</p>
+        <p style="margin-top: 30px; font-size: 18px; opacity: 0.9;">With all that I am,<br><strong>Your forever Valentine 💕</strong></p>
+      `;
+      card.style.display = 'block';
+    };
+
+    // 3D Scene - FIXED for r160+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(0, 2, 8);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.2;
+    document.getElementById('container').appendChild(renderer.domElement);
+
+    // ✅ YOUR LOCAL IMAGE (FIXED colorSpace)
+    const textureLoader = new THREE.TextureLoader();
+    textureLoader.load(
+      './assets/office-bg.png',
+      (texture) => {
+        texture.colorSpace = THREE.SRGBColorSpace;  // ✅ FIXED: colorSpace not encoding
+        scene.background = texture;
+        console.log('✅ OFFICE IMAGE LOADED PERFECTLY!');
+      },
+      undefined,
+      (error) => {
+        console.log('No image - romantic purple fallback');
+        scene.background = new THREE.Color(0x1a0a2e);
+      }
+    );
+
+    // FIXED OrbitControls
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true; 
+    controls.dampingFactor = 0.05; 
+    controls.maxPolarAngle = Math.PI / 2.2;
+
+    // Romantic lighting
+    const ambientLight = new THREE.AmbientLight(0xaa66cc, 0.6);
+    scene.add(ambientLight);
+    const romanticLight = new THREE.DirectionalLight(0xff91c8, 0.8);
+    romanticLight.position.set(5, 10, 5);
+    romanticLight.castShadow = true;
+    scene.add(romanticLight);
+
+    // Desk
+    const deskGeometry = new THREE.BoxGeometry(4, 0.2, 2.5);
+    const deskMaterial = new THREE.MeshLambertMaterial({ 
+      color: 0x8B4513, 
+      transparent: true, 
+      opacity: 0.9 
+    });
+    const desk = new THREE.Mesh(deskGeometry, deskMaterial);
+    desk.position.set(0, 0.1, 0);
+    desk.castShadow = true;
+    desk.receiveShadow = true;
+    scene.add(desk);
+
+    // Glowing "Academic Head" plate
+    const plateGeometry = new THREE.BoxGeometry(2, 0.08, 0.6);
+    const plateMaterial = new THREE.MeshPhongMaterial({ 
+      color: 0xFFD700, 
+      shininess: 100, 
+      emissive: 0x444400, 
+      emissiveIntensity: 0.2 
+    });
+    const plate = new THREE.Mesh(plateGeometry, plateMaterial);
+    plate.position.set(0, 0.3, -1.2);
+    scene.add(plate);
+
+    // Lady with CV
+    const ladyGroup = new THREE.Group();
+    const body = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.25, 0.35, 1.0, 8),
+      new THREE.MeshLambertMaterial({ color: 0xFF69B4 })
+    );
+    body.position.set(1.5, 0.7, 0);
+    ladyGroup.add(body);
+
+    const head = new THREE.Mesh(
+      new THREE.SphereGeometry(0.22, 16, 16),
+      new THREE.MeshLambertMaterial({ color: 0xFDBCB4 })
+    );
+    head.position.set(1.5, 1.65, 0);
+    ladyGroup.add(head);
+
+    const cvPaper = new THREE.Mesh(
+      new THREE.BoxGeometry(0.25, 0.015, 0.35),
+      new THREE.MeshPhongMaterial({ color: 0xFFFFFF })
+    );
+    cvPaper.position.set(1.2, 0.55, 0.25);
+    ladyGroup.add(cvPaper);
+    scene.add(ladyGroup);
+
+    // Romantic particles
+    const particleCount = 1200;
+    const positions = new Float32Array(particleCount * 3);
+    const colors = new Float32Array(particleCount * 3);
+    for(let i = 0; i < particleCount; i++) {
+      const i3 = i * 3;
+      positions[i3] = (Math.random() - 0.5) * 15;
+      positions[i3 + 1] = Math.random() * 3;
+      positions[i3 + 2] = (Math.random() - 0.5) * 10;
+      colors[i3] = 1; colors[i3 + 1] = 0.3 + Math.random()*0.4; colors[i3 + 2] = 0.8;
+    }
+    const particleGeometry = new THREE.BufferGeometry();
+    particleGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    particleGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    const particleMaterial = new THREE.PointsMaterial({ 
+      size: 0.1, 
+      vertexColors: true, 
+      transparent: true, 
+      opacity: 0.7, 
+      blending: THREE.AdditiveBlending 
+    });
+    const particles = new THREE.Points(particleGeometry, particleMaterial);
+    scene.add(particles);
+
+    // Animation loop
+    let time = 0;
+    function animate() {
+      requestAnimationFrame(animate);
+      time += 0.01;
+      
+      controls.update();
+      
+      plate.rotation.y += 0.005;
+      plate.position.y = 0.3 + Math.sin(time) * 0.02;
+      ladyGroup.rotation.y = Math.sin(time * 0.2) * 0.01;
+      
+      const posArray = particleGeometry.attributes.position.array;
+      for(let i = 0; i < particleCount; i++) {
+        const i3 = i * 3;
+        posArray[i3 + 1] += Math.sin(time * 0.001 + i * 0.01) * 0.001;
+        if(posArray[i3 + 1] > 4) posArray[i3 + 1] = 0;
+      }
+      particleGeometry.attributes.position.needsUpdate = true;
+      particles.rotation.y += 0.0004;
+      
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    animate();
+  </script>
+</body>
+</html>
